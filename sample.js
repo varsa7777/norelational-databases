@@ -15,7 +15,7 @@ const { MongoClient } = require("mongodb");
 
 // The connection string tells the driver where MongoDB is running.
 // "mongodb://localhost:27017" is the default for a local installation.
-const URI = "mongodb://localhost:27017";
+const URI = process.env.MONGODB_URI || "mongodb://localhost:27017";
 
 // MongoClient is the entry point to the driver.
 // You create one client per application.
@@ -61,7 +61,7 @@ async function main() {
   // an array of at least 3 strings.
   await books.insertOne({
       title: "The Hobbit",
-      author: "J.R.R. Tolkein",
+      author: "J.R.R. Tolkien",
       tags: ["fantasy", "adventure", "children"],
     });
 
@@ -108,7 +108,7 @@ async function main() {
   // Hint: find() returns a cursor - call .toArray() to get an array.
   const allBooks = await books.find().toArray();
   console.log("All books:");
-  allBooks.forEach((book) => console.log(- ${book.title}));
+  allBooks.forEach((book) => console.log(`- ${book.title}`));
 
 
 
@@ -121,7 +121,7 @@ async function main() {
   // Log the title of the result.
   const frenchBook = await books.findOne({ "publisher.country": "France" });
   if (frenchBook) {
-    console.log(First French book: ${frenchBook.title});
+    console.log(`First French book: ${frenchBook.title}`);
   }
 
   // ----------------------------------------------------------
@@ -130,8 +130,8 @@ async function main() {
   // Find all books whose publisher.country is "France".
   // Log how many there are and list their titles.
   const frenchBooks = await books.find({ "publisher.country": "France" }).toArray();
-  console.log(Found ${frenchBooks.length} French books:);
-  frenchBooks.forEach((book) => console.log(- ${book.title}));
+  console.log(`Found ${frenchBooks.length} French books:`);
+  frenchBooks.forEach((book) => console.log(`- ${book.title}`));
 
   // ----------------------------------------------------------
   // TODO 7 - find with $exists
@@ -141,7 +141,9 @@ async function main() {
   // Log each title and its tags array.
   const taggedBooks = await books.find({ tags: { $exists: true } }).toArray();
   console.log("Books with tags");
-  taggedBooks.forEach((book) => console.log(- ${book.title}));
+  taggedBooks.forEach((book) =>
+  console.log(`- ${book.title}: ${book.tags}`)
+);
 
   // Always close the connection when you are done.
   await client.close();
